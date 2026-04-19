@@ -1,0 +1,633 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+
+.page{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;display:flex;flex-direction:column}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.topbar-title{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.topbar-right{display:flex;gap:8px}
+.btn-ghost{padding:6px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;font-size:12px;cursor:pointer;color:var(--color-text-secondary);font-family:var(--font-sans);transition:background 0.1s}
+.btn-ghost:hover{background:var(--color-background-secondary)}
+.btn-primary{padding:6px 14px;border-radius:var(--border-radius-md);border:none;background:#534AB7;color:#fff;font-size:12px;cursor:pointer;font-family:var(--font-sans);font-weight:500;display:none}
+.btn-primary:hover{background:#3C3489}
+
+.scroll-body{overflow-y:auto;max-height:680px}
+
+/* Hero */
+.hero{padding:24px 20px 0;display:flex;gap:20px;align-items:flex-start;border-bottom:0.5px solid var(--color-border-tertiary);padding-bottom:20px}
+.avatar-wrap{position:relative;flex-shrink:0;width:80px;height:80px}
+.avatar-circle{width:80px;height:80px;border-radius:50%;background:#EEEDFE;color:#3C3489;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:500;overflow:hidden;cursor:pointer;border:2px solid var(--color-border-tertiary)}
+.avatar-circle img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar-edit{position:absolute;bottom:0;right:0;width:24px;height:24px;border-radius:50%;background:#534AB7;border:2px solid var(--color-background-primary);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.avatar-edit svg{width:11px;height:11px}
+.hero-info{flex:1;min-width:0}
+.hero-name-row{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.hero-name{font-size:18px;font-weight:500;color:var(--color-text-primary);cursor:text;border-radius:4px;padding:1px 4px;margin-left:-4px}
+.hero-name:hover{background:var(--color-background-secondary)}
+.hero-name[contenteditable=true]{outline:none;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary)}
+.hero-role{font-size:13px;color:var(--color-text-secondary);margin-bottom:8px}
+.hero-role input{border:none;background:transparent;font-size:13px;color:var(--color-text-secondary);font-family:var(--font-sans);outline:none;width:100%}
+.hero-role input:focus{background:var(--color-background-secondary);border-radius:4px;padding:1px 4px}
+.meta-row{display:flex;gap:8px;flex-wrap:wrap}
+.meta-pill{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-tertiary);background:var(--color-background-secondary);padding:3px 10px;border-radius:99px;cursor:pointer}
+.meta-pill input{border:none;background:transparent;font-size:11px;color:var(--color-text-tertiary);font-family:var(--font-sans);outline:none;width:80px}
+.stats-row{display:flex;gap:16px;margin-top:14px}
+.stat{text-align:center}
+.stat-n{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.stat-l{font-size:10px;color:var(--color-text-tertiary);margin-top:1px}
+
+/* Sections */
+.section{padding:18px 20px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.section:last-child{border-bottom:none}
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-title{font-size:12px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.5px}
+.sec-edit-btn{display:flex;align-items:center;gap:4px;font-size:11px;color:#534AB7;cursor:pointer;padding:3px 8px;border-radius:var(--border-radius-md);border:0.5px solid transparent}
+.sec-edit-btn:hover{background:#EEEDFE;border-color:#AFA9EC}
+.sec-add-btn{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--color-text-tertiary);cursor:pointer;padding:3px 8px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary)}
+.sec-add-btn:hover{background:var(--color-background-secondary)}
+
+/* Bio */
+.bio-view{font-size:13px;color:var(--color-text-secondary);line-height:1.7}
+.bio-edit textarea{width:100%;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:13px;color:var(--color-text-primary);font-family:var(--font-sans);outline:none;resize:none;line-height:1.7;height:90px}
+.bio-edit textarea:focus{border-color:var(--color-border-primary)}
+.bio-edit{display:none}
+.edit-actions{display:flex;gap:8px;margin-top:8px;justify-content:flex-end}
+.save-btn{padding:5px 12px;border-radius:var(--border-radius-md);border:none;background:#534AB7;color:#fff;font-size:12px;cursor:pointer;font-family:var(--font-sans)}
+.cancel-btn{padding:5px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;font-size:12px;cursor:pointer;color:var(--color-text-secondary);font-family:var(--font-sans)}
+
+/* Tags cloud */
+.tag-cloud{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;font-size:12px;cursor:default}
+.tag-skill{background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-secondary)}
+.tag-goal{background:#EEEDFE;color:#3C3489;border:0.5px solid #AFA9EC}
+.tag-del{width:13px;height:13px;display:none;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;color:inherit;font-size:11px;line-height:1}
+.tag-del:hover{background:rgba(0,0,0,0.1)}
+.editing-tags .tag-del{display:flex}
+.tag-input-wrap{display:none;align-items:center;gap:4px}
+.tag-input-wrap.show{display:flex}
+.tag-input{background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:99px;padding:4px 10px;font-size:12px;color:var(--color-text-primary);font-family:var(--font-sans);outline:none;width:120px}
+.tag-input:focus{border-color:#534AB7}
+.tag-add-pill{padding:4px 10px;border-radius:99px;font-size:12px;cursor:pointer;color:#534AB7;border:0.5px dashed #AFA9EC;background:transparent}
+.tag-add-pill:hover{background:#EEEDFE}
+
+/* Goal progress */
+.goal-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.goal-item:last-child{border-bottom:none}
+.goal-check{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--color-border-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all 0.15s}
+.goal-check.done{background:#1D9E75;border-color:#1D9E75}
+.goal-text{flex:1;font-size:13px;color:var(--color-text-primary)}
+.goal-text.done{color:var(--color-text-tertiary);text-decoration:line-through}
+.goal-date{font-size:11px;color:var(--color-text-tertiary)}
+.goal-del{width:20px;height:20px;display:none;align-items:center;justify-content:center;cursor:pointer;color:var(--color-text-tertiary);border-radius:4px;flex-shrink:0}
+.goal-del:hover{color:var(--color-text-danger);background:var(--color-background-danger)}
+.editing-goals .goal-del{display:flex}
+
+/* Timeline cards */
+.timeline-item{display:flex;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.timeline-item:last-child{border-bottom:none}
+.tl-dot{width:36px;height:36px;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:500}
+.tl-exp{background:#E6F1FB;color:#0C447C}
+.tl-edu{background:#E1F5EE;color:#085041}
+.tl-body{flex:1;min-width:0}
+.tl-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.tl-sub{font-size:12px;color:var(--color-text-secondary);margin-top:1px}
+.tl-period{font-size:11px;color:var(--color-text-tertiary);margin-top:3px}
+.tl-del{width:20px;height:20px;display:none;align-items:center;justify-content:center;cursor:pointer;color:var(--color-text-tertiary);border-radius:4px;flex-shrink:0;align-self:flex-start;margin-top:8px}
+.tl-del:hover{color:var(--color-text-danger)}
+.editing-timeline .tl-del{display:flex}
+
+/* Add item modal */
+.modal-overlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,0.32);z-index:30;align-items:center;justify-content:center;min-height:400px}
+.modal-overlay.show{display:flex}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);width:360px;border:0.5px solid var(--color-border-secondary);overflow:hidden}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.modal-hdr h4{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.modal-close{background:none;border:none;cursor:pointer;font-size:18px;color:var(--color-text-tertiary);line-height:1}
+.modal-body{padding:16px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.4px}
+.field input,.field select,.field textarea{width:100%;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:7px 10px;font-size:13px;color:var(--color-text-primary);outline:none;font-family:var(--font-sans)}
+.field textarea{resize:none;height:56px;line-height:1.5}
+.field input:focus,.field textarea:focus{border-color:var(--color-border-primary)}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-ftr{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:0.5px solid var(--color-border-tertiary)}
+
+.photo-modal-body{padding:20px;text-align:center}
+.photo-preview{width:80px;height:80px;border-radius:50%;background:#EEEDFE;color:#3C3489;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:500;margin:0 auto 14px;overflow:hidden;border:2px solid var(--color-border-tertiary)}
+.photo-preview img{width:100%;height:100%;object-fit:cover}
+.photo-options{display:flex;gap:8px;justify-content:center;margin-bottom:4px}
+.photo-opt{padding:7px 16px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;font-size:12px;cursor:pointer;color:var(--color-text-primary);font-family:var(--font-sans)}
+.photo-opt:hover{background:var(--color-background-secondary)}
+.photo-opt.danger{color:#A32D2D;border-color:#F09595}
+.photo-opt.danger:hover{background:#FCEBEB}
+.photo-hint{font-size:11px;color:var(--color-text-tertiary);margin-top:8px}
+</style>
+
+<h2 class="sr-only">Editable user profile page with bio, skills, goals, experience, and education sections</h2>
+
+<div class="page" style="position:relative" id="page">
+
+  <div class="topbar">
+    <span class="topbar-title">My profile</span>
+    <div class="topbar-right">
+      <button class="btn-ghost" id="preview-btn" onclick="togglePreview()">Preview</button>
+    </div>
+  </div>
+
+  <div class="scroll-body">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="avatar-wrap" onclick="openPhotoModal()">
+        <div class="avatar-circle" id="main-avatar">
+          <span id="av-initials">RS</span>
+        </div>
+        <div class="avatar-edit">
+          <svg fill="none" viewBox="0 0 24 24" width="11" height="11"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+      <div class="hero-info">
+        <div class="hero-name-row">
+          <div class="hero-name" id="hero-name" contenteditable="true" oninput="markDirty()" onblur="saveName()">Rohan Sharma</div>
+        </div>
+        <div class="hero-role">
+          <input id="hero-role" value="Full-stack developer · Badlapur, MH" oninput="markDirty()" style="width:100%">
+        </div>
+        <div class="meta-row">
+          <span class="meta-pill">
+            <svg width="11" height="11" fill="none" viewBox="0 0 16 16"><path d="M8 1C5.24 1 3 3.24 3 6c0 3.75 5 9 5 9s5-5.25 5-9c0-2.76-2.24-5-5-5z" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="6" r="1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+            <input id="hero-loc" value="Badlapur, IN" oninput="markDirty()" style="width:72px">
+          </span>
+          <span class="meta-pill">
+            <svg width="11" height="11" fill="none" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.5v3.5l2 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            Joined Apr 2026
+          </span>
+          <span class="meta-pill">
+            <svg width="11" height="11" fill="none" viewBox="0 0 16 16"><path d="M13.5 2.5h-11a1 1 0 00-1 1v2a1 1 0 001 1h11a1 1 0 001-1v-2a1 1 0 00-1-1z" stroke="currentColor" stroke-width="1.2"/><path d="M2.5 6.5v7a1 1 0 001 1h9a1 1 0 001-1v-7" stroke="currentColor" stroke-width="1.2"/></svg>
+            <select id="hero-avail" oninput="markDirty()" style="border:none;background:transparent;font-size:11px;color:var(--color-text-tertiary);outline:none;cursor:pointer;font-family:var(--font-sans)">
+              <option>Open to mentoring</option>
+              <option>Looking for mentor</option>
+              <option>Both</option>
+              <option>Not available</option>
+            </select>
+          </span>
+        </div>
+        <div class="stats-row">
+          <div class="stat"><div class="stat-n">0</div><div class="stat-l">Sessions</div></div>
+          <div class="stat"><div class="stat-n">0</div><div class="stat-l">Matches</div></div>
+          <div class="stat"><div class="stat-n">—</div><div class="stat-l">Rating</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bio -->
+    <div class="section">
+      <div class="sec-header">
+        <span class="sec-title">Bio</span>
+        <span class="sec-edit-btn" onclick="toggleBio()">
+          <svg width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" stroke-width="1.8"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.8"/></svg>
+          Edit
+        </span>
+      </div>
+      <div class="bio-view" id="bio-view">Full-stack developer focused on building clean, performant web apps. Currently deepening my knowledge in system design and distributed architectures. Looking for a mentor to accelerate my growth in backend engineering and connect with peers in the React ecosystem.</div>
+      <div class="bio-edit" id="bio-edit">
+        <textarea id="bio-textarea">Full-stack developer focused on building clean, performant web apps. Currently deepening my knowledge in system design and distributed architectures. Looking for a mentor to accelerate my growth in backend engineering and connect with peers in the React ecosystem.</textarea>
+        <div class="edit-actions">
+          <button class="cancel-btn" onclick="cancelBio()">Cancel</button>
+          <button class="save-btn" onclick="saveBio()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skills -->
+    <div class="section">
+      <div class="sec-header">
+        <span class="sec-title">Skills</span>
+        <div style="display:flex;gap:6px">
+          <span class="sec-edit-btn" id="skills-edit-btn" onclick="toggleSkillsEdit()">
+            <svg width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" stroke-width="1.8"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.8"/></svg>
+            Edit
+          </span>
+        </div>
+      </div>
+      <div class="tag-cloud" id="skills-cloud">
+        <span class="tag tag-skill" data-val="React">React <span class="tag-del" onclick="removeTag(this,'skills')">×</span></span>
+        <span class="tag tag-skill" data-val="TypeScript">TypeScript <span class="tag-del" onclick="removeTag(this,'skills')">×</span></span>
+        <span class="tag tag-skill" data-val="Node.js">Node.js <span class="tag-del" onclick="removeTag(this,'skills')">×</span></span>
+        <span class="tag tag-skill" data-val="PostgreSQL">PostgreSQL <span class="tag-del" onclick="removeTag(this,'skills')">×</span></span>
+        <span class="tag tag-skill" data-val="Docker">Docker <span class="tag-del" onclick="removeTag(this,'skills')">×</span></span>
+        <div class="tag-input-wrap" id="skill-input-wrap">
+          <input class="tag-input" id="skill-input" placeholder="Add skill…" onkeydown="tagKeydown(event,'skills')">
+        </div>
+        <span class="tag-add-pill" id="skills-add-pill" onclick="showTagInput('skills')">+ Add</span>
+      </div>
+    </div>
+
+    <!-- Goals -->
+    <div class="section">
+      <div class="sec-header">
+        <span class="sec-title">Current goals</span>
+        <div style="display:flex;gap:6px">
+          <span class="sec-edit-btn" id="goals-edit-btn" onclick="toggleGoalsEdit()">
+            <svg width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" stroke-width="1.8"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.8"/></svg>
+            Edit
+          </span>
+          <span class="sec-add-btn" onclick="openModal('goal')">+ Add goal</span>
+        </div>
+      </div>
+      <div id="goals-list">
+        <div class="goal-item">
+          <div class="goal-check" onclick="toggleGoal(this)"></div>
+          <div class="goal-text">Master system design fundamentals</div>
+          <div class="goal-date">Jun 2026</div>
+          <div class="goal-del" onclick="this.closest('.goal-item').remove();markDirty()">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <div class="goal-item">
+          <div class="goal-check" onclick="toggleGoal(this)"></div>
+          <div class="goal-text">Contribute to 3 open-source projects</div>
+          <div class="goal-date">Aug 2026</div>
+          <div class="goal-del" onclick="this.closest('.goal-item').remove();markDirty()">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <div class="goal-item">
+          <div class="goal-check done" onclick="toggleGoal(this)"><svg width="9" height="9" fill="none" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <div class="goal-text done">Set up local dev environment</div>
+          <div class="goal-date">Apr 2026</div>
+          <div class="goal-del" onclick="this.closest('.goal-item').remove();markDirty()">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Learning interests -->
+    <div class="section">
+      <div class="sec-header">
+        <span class="sec-title">Learning interests</span>
+        <span class="sec-edit-btn" id="interests-edit-btn" onclick="toggleInterestsEdit()">
+          <svg width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" stroke-width="1.8"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.8"/></svg>
+          Edit
+        </span>
+      </div>
+      <div class="tag-cloud" id="interests-cloud">
+        <span class="tag tag-goal" data-val="System design">System design <span class="tag-del" onclick="removeTag(this,'interests')">×</span></span>
+        <span class="tag tag-goal" data-val="Distributed systems">Distributed systems <span class="tag-del" onclick="removeTag(this,'interests')">×</span></span>
+        <span class="tag tag-goal" data-val="Open source">Open source <span class="tag-del" onclick="removeTag(this,'interests')">×</span></span>
+        <span class="tag tag-goal" data-val="Interview prep">Interview prep <span class="tag-del" onclick="removeTag(this,'interests')">×</span></span>
+        <div class="tag-input-wrap" id="interest-input-wrap">
+          <input class="tag-input" id="interest-input" placeholder="Add interest…" onkeydown="tagKeydown(event,'interests')">
+        </div>
+        <span class="tag-add-pill" id="interests-add-pill" onclick="showTagInput('interests')">+ Add</span>
+      </div>
+    </div>
+
+    <!-- Experience -->
+    <div class="section">
+      <div class="sec-header">
+        <span class="sec-title">Experience</span>
+        <div style="display:flex;gap:6px">
+          <span class="sec-edit-btn" id="exp-edit-btn" onclick="toggleTimelineEdit('exp')">
+            <svg width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" stroke-width="1.8"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.8"/></svg>
+            Edit
+          </span>
+          <span class="sec-add-btn" onclick="openModal('exp')">+ Add</span>
+        </div>
+      </div>
+      <div id="exp-list">
+        <div class="timeline-item">
+          <div class="tl-dot tl-exp">EX</div>
+          <div class="tl-body">
+            <div class="tl-title">Full-stack developer</div>
+            <div class="tl-sub">Freelance · Remote</div>
+            <div class="tl-period">Jan 2024 – Present</div>
+          </div>
+          <div class="tl-del" onclick="this.closest('.timeline-item').remove();markDirty()">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-dot tl-exp">EX</div>
+          <div class="tl-body">
+            <div class="tl-title">Junior developer</div>
+            <div class="tl-sub">TechStartup Pune · On-site</div>
+            <div class="tl-period">Jun 2022 – Dec 2023</div>
+          </div>
+          <div class="tl-del" onclick="this.closest('.timeline-item').remove();markDirty()">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Education -->
+    <div class="section">
+      <div class="sec-header">
+        <span class="sec-title">Education</span>
+        <div style="display:flex;gap:6px">
+          <span class="sec-edit-btn" id="edu-edit-btn" onclick="toggleTimelineEdit('edu')">
+            <svg width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" stroke-width="1.8"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.8"/></svg>
+            Edit
+          </span>
+          <span class="sec-add-btn" onclick="openModal('edu')">+ Add</span>
+        </div>
+      </div>
+      <div id="edu-list">
+        <div class="timeline-item">
+          <div class="tl-dot tl-edu">ED</div>
+          <div class="tl-body">
+            <div class="tl-title">B.E. Computer Engineering</div>
+            <div class="tl-sub">University of Mumbai</div>
+            <div class="tl-period">2018 – 2022</div>
+          </div>
+          <div class="tl-del" onclick="this.closest('.timeline-item').remove();markDirty()">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Modal overlay -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-hdr">
+        <h4 id="modal-title">Add</h4>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div class="modal-ftr">
+        <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+        <button class="save-btn" onclick="submitModal()">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo modal -->
+  <div class="modal-overlay" id="photo-overlay" onclick="closePhotoOutside(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-hdr">
+        <h4>Profile photo</h4>
+        <button class="modal-close" onclick="closePhotoModal()">×</button>
+      </div>
+      <div class="photo-modal-body">
+        <div class="photo-preview" id="photo-preview"><span>RS</span></div>
+        <div class="photo-options">
+          <label class="photo-opt" style="cursor:pointer">
+            Upload photo
+            <input type="file" accept="image/*" style="display:none" onchange="handlePhoto(event)">
+          </label>
+          <button class="photo-opt danger" onclick="removePhoto()">Remove</button>
+        </div>
+        <div class="photo-hint">JPG or PNG · Max 5MB</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let dirty = false;
+let currentModal = null;
+
+function markDirty(){
+  dirty = true;
+  document.getElementById('btn-primary') && (document.getElementById('btn-primary').style.display='block');
+}
+
+function saveName(){ markDirty(); }
+
+function toggleBio(){
+  const v = document.getElementById('bio-view');
+  const e = document.getElementById('bio-edit');
+  const ta = document.getElementById('bio-textarea');
+  if(e.style.display==='block'){cancelBio();return;}
+  ta.value = v.textContent;
+  v.style.display='none';
+  e.style.display='block';
+  ta.focus();
+}
+function saveBio(){
+  const v = document.getElementById('bio-view');
+  const e = document.getElementById('bio-edit');
+  v.textContent = document.getElementById('bio-textarea').value;
+  v.style.display='block';
+  e.style.display='none';
+  markDirty();
+}
+function cancelBio(){
+  document.getElementById('bio-view').style.display='block';
+  document.getElementById('bio-edit').style.display='none';
+}
+
+function toggleSkillsEdit(){
+  const cloud = document.getElementById('skills-cloud');
+  cloud.classList.toggle('editing-tags');
+  const btn = document.getElementById('skills-edit-btn');
+  const isEdit = cloud.classList.contains('editing-tags');
+  btn.innerHTML = isEdit
+    ? '<svg width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Done'
+    : '<svg width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" stroke-width="1.8"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.8"/></svg> Edit';
+  if(!isEdit) document.getElementById('skill-input-wrap').classList.remove('show');
+}
+
+function toggleInterestsEdit(){
+  const cloud = document.getElementById('interests-cloud');
+  cloud.classList.toggle('editing-tags');
+  const btn = document.getElementById('interests-edit-btn');
+  const isEdit = cloud.classList.contains('editing-tags');
+  btn.innerHTML = isEdit
+    ? '<svg width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Done'
+    : '<svg width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" stroke-width="1.8"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.8"/></svg> Edit';
+  if(!isEdit) document.getElementById('interest-input-wrap').classList.remove('show');
+}
+
+function toggleGoalsEdit(){
+  const list = document.getElementById('goals-list');
+  list.classList.toggle('editing-goals');
+  const btn = document.getElementById('goals-edit-btn');
+  const isEdit = list.classList.contains('editing-goals');
+  btn.innerHTML = isEdit
+    ? '<svg width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Done'
+    : '<svg width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" stroke-width="1.8"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.8"/></svg> Edit';
+}
+
+function toggleTimelineEdit(type){
+  const list = document.getElementById(type+'-list');
+  list.classList.toggle('editing-timeline');
+  const btn = document.getElementById(type+'-edit-btn');
+  const isEdit = list.classList.contains('editing-timeline');
+  btn.innerHTML = isEdit
+    ? '<svg width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Done'
+    : '<svg width="11" height="11" fill="none" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" stroke-width="1.8"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.8"/></svg> Edit';
+}
+
+function showTagInput(type){
+  const wrap = document.getElementById(type==='skills'?'skill-input-wrap':'interest-input-wrap');
+  wrap.classList.add('show');
+  wrap.querySelector('input').focus();
+  document.getElementById(type==='skills'?'skills-add-pill':'interests-add-pill').style.display='none';
+}
+
+function tagKeydown(e, type){
+  if(e.key==='Enter'){
+    const inp = e.target;
+    const val = inp.value.trim();
+    if(!val) return;
+    addTag(val, type);
+    inp.value='';
+    markDirty();
+  }
+  if(e.key==='Escape'){
+    e.target.value='';
+    const wrap = document.getElementById(type==='skills'?'skill-input-wrap':'interest-input-wrap');
+    wrap.classList.remove('show');
+    document.getElementById(type==='skills'?'skills-add-pill':'interests-add-pill').style.display='';
+  }
+}
+
+function addTag(val, type){
+  const cloud = document.getElementById(type==='skills'?'skills-cloud':'interests-cloud');
+  const pill = document.getElementById(type==='skills'?'skills-add-pill':'interests-add-pill');
+  const cls = type==='skills'?'tag-skill':'tag-goal';
+  const tag = document.createElement('span');
+  tag.className = 'tag '+cls;
+  tag.dataset.val = val;
+  tag.innerHTML = val+' <span class="tag-del" onclick="removeTag(this,\''+type+'\')">×</span>';
+  cloud.insertBefore(tag, cloud.querySelector('.tag-input-wrap'));
+}
+
+function removeTag(el, type){
+  el.closest('.tag').remove();
+  markDirty();
+}
+
+function toggleGoal(el){
+  el.classList.toggle('done');
+  const txt = el.nextElementSibling;
+  txt.classList.toggle('done');
+  if(el.classList.contains('done')){
+    el.innerHTML='<svg width="9" height="9" fill="none" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  } else {
+    el.innerHTML='';
+  }
+  markDirty();
+}
+
+function openModal(type){
+  currentModal = type;
+  const overlay = document.getElementById('modal-overlay');
+  const title = document.getElementById('modal-title');
+  const body = document.getElementById('modal-body');
+
+  if(type==='goal'){
+    title.textContent = 'Add goal';
+    body.innerHTML = `
+      <div class="field"><label>Goal</label><input id="m-goal" placeholder="e.g. Complete AWS certification"></div>
+      <div class="field"><label>Target date</label><input type="month" id="m-date"></div>`;
+  } else if(type==='exp'){
+    title.textContent = 'Add experience';
+    body.innerHTML = `
+      <div class="field"><label>Role</label><input id="m-role" placeholder="e.g. Senior developer"></div>
+      <div class="field"><label>Company & type</label><input id="m-company" placeholder="e.g. Acme Corp · Remote"></div>
+      <div class="row-2">
+        <div class="field"><label>From</label><input type="month" id="m-from"></div>
+        <div class="field"><label>To</label><input type="month" id="m-to" placeholder="Present"></div>
+      </div>`;
+  } else if(type==='edu'){
+    title.textContent = 'Add education';
+    body.innerHTML = `
+      <div class="field"><label>Degree / course</label><input id="m-degree" placeholder="e.g. B.Tech Computer Science"></div>
+      <div class="field"><label>Institution</label><input id="m-inst" placeholder="e.g. IIT Bombay"></div>
+      <div class="row-2">
+        <div class="field"><label>From year</label><input id="m-yfrom" type="number" placeholder="2020"></div>
+        <div class="field"><label>To year</label><input id="m-yto" type="number" placeholder="2024"></div>
+      </div>`;
+  }
+  overlay.classList.add('show');
+}
+
+function submitModal(){
+  if(currentModal==='goal'){
+    const text = document.getElementById('m-goal').value.trim();
+    if(!text) return;
+    const dateVal = document.getElementById('m-date').value;
+    let dateStr = '';
+    if(dateVal){const d=new Date(dateVal+'-01');dateStr=d.toLocaleDateString('en-US',{month:'short',year:'numeric'});}
+    const list = document.getElementById('goals-list');
+    const item = document.createElement('div');
+    item.className='goal-item';
+    item.innerHTML=`<div class="goal-check" onclick="toggleGoal(this)"></div><div class="goal-text">${text}</div><div class="goal-date">${dateStr}</div><div class="goal-del" onclick="this.closest('.goal-item').remove();markDirty()"><svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>`;
+    list.appendChild(item);
+  } else if(currentModal==='exp'){
+    const role = document.getElementById('m-role').value.trim();
+    if(!role) return;
+    const company = document.getElementById('m-company').value.trim();
+    const from = document.getElementById('m-from').value;
+    const to = document.getElementById('m-to').value;
+    const fmt = v=>{ if(!v) return 'Present'; const d=new Date(v+'-01'); return d.toLocaleDateString('en-US',{month:'short',year:'numeric'}); };
+    const period = from ? fmt(from)+' – '+fmt(to) : '';
+    const list = document.getElementById('exp-list');
+    const item = document.createElement('div');
+    item.className='timeline-item';
+    item.innerHTML=`<div class="tl-dot tl-exp">EX</div><div class="tl-body"><div class="tl-title">${role}</div><div class="tl-sub">${company}</div><div class="tl-period">${period}</div></div><div class="tl-del" onclick="this.closest('.timeline-item').remove();markDirty()"><svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>`;
+    list.appendChild(item);
+  } else if(currentModal==='edu'){
+    const deg = document.getElementById('m-degree').value.trim();
+    if(!deg) return;
+    const inst = document.getElementById('m-inst').value.trim();
+    const yf = document.getElementById('m-yfrom').value;
+    const yt = document.getElementById('m-yto').value;
+    const period = yf&&yt ? yf+' – '+yt : yf||yt||'';
+    const list = document.getElementById('edu-list');
+    const item = document.createElement('div');
+    item.className='timeline-item';
+    item.innerHTML=`<div class="tl-dot tl-edu">ED</div><div class="tl-body"><div class="tl-title">${deg}</div><div class="tl-sub">${inst}</div><div class="tl-period">${period}</div></div><div class="tl-del" onclick="this.closest('.timeline-item').remove();markDirty()"><svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>`;
+    list.appendChild(item);
+  }
+  closeModal();
+  markDirty();
+}
+
+function closeModal(){ document.getElementById('modal-overlay').classList.remove('show'); }
+function closeModalOutside(e){ if(e.target===document.getElementById('modal-overlay')) closeModal(); }
+
+function openPhotoModal(){
+  document.getElementById('photo-overlay').classList.add('show');
+}
+function closePhotoModal(){ document.getElementById('photo-overlay').classList.remove('show'); }
+function closePhotoOutside(e){ if(e.target===document.getElementById('photo-overlay')) closePhotoModal(); }
+
+function handlePhoto(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const src = ev.target.result;
+    const av = document.getElementById('main-avatar');
+    av.innerHTML = `<img src="${src}" alt="profile">`;
+    const prev = document.getElementById('photo-preview');
+    prev.innerHTML = `<img src="${src}" alt="preview">`;
+    markDirty();
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePhoto(){
+  document.getElementById('main-avatar').innerHTML='<span id="av-initials">RS</span>';
+  document.getElementById('photo-preview').innerHTML='<span>RS</span>';
+  closePhotoModal();
+  markDirty();
+}
+
+function togglePreview(){
+  const btn = document.getElementById('preview-btn');
+  const isPreview = btn.textContent==='Edit profile';
+  btn.textContent = isPreview ? 'Preview' : 'Edit profile';
+}
+</script>

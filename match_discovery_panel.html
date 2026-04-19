@@ -1,0 +1,343 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.app{display:flex;height:640px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary)}
+
+/* Left panel */
+.left{width:300px;border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;flex-shrink:0;transition:width 0.2s}
+
+.left-header{padding:14px 14px 12px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.left-header h3{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px}
+.search-wrap{display:flex;gap:6px;align-items:center}
+.search-box{flex:1;display:flex;align-items:center;gap:6px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:7px 10px;border:0.5px solid var(--color-border-tertiary)}
+.search-box input{border:none;background:transparent;font-size:13px;color:var(--color-text-primary);outline:none;width:100%}
+.search-box input::placeholder{color:var(--color-text-tertiary)}
+.filter-btn{width:34px;height:34px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--color-text-secondary);flex-shrink:0}
+.filter-btn:hover{background:var(--color-background-secondary)}
+
+.filter-bar{display:none;padding:10px 14px;border-bottom:0.5px solid var(--color-border-tertiary);gap:6px;flex-wrap:wrap}
+.filter-bar.show{display:flex}
+.chip{padding:4px 10px;border-radius:99px;border:0.5px solid var(--color-border-secondary);font-size:11px;cursor:pointer;color:var(--color-text-secondary);background:transparent;transition:all 0.1s;white-space:nowrap}
+.chip.on{background:#EEEDFE;color:#3C3489;border-color:#AFA9EC}
+
+.section-head{padding:10px 14px 6px;font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.5px}
+
+.people-list{flex:1;overflow-y:auto}
+.person-card{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;border-bottom:0.5px solid var(--color-border-tertiary);transition:background 0.1s}
+.person-card:hover{background:var(--color-background-secondary)}
+.person-card.active{background:var(--color-background-secondary)}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.card-info{flex:1;min-width:0}
+.card-name{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.card-role{font-size:11px;color:var(--color-text-tertiary);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-tags{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 7px;border-radius:99px;font-weight:500}
+.tag-p{background:#EEEDFE;color:#3C3489}
+.tag-t{background:#E1F5EE;color:#085041}
+.tag-c{background:#FAECE7;color:#712B13}
+.tag-b{background:#E6F1FB;color:#0C447C}
+.tag-a{background:#FAEEDA;color:#633806}
+.match-score{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.score-ring{font-size:11px;font-weight:500;color:#534AB7}
+.score-bar-wrap{width:32px;height:3px;background:var(--color-background-secondary);border-radius:2px;overflow:hidden}
+.score-bar{height:100%;background:#534AB7;border-radius:2px}
+
+/* Right profile panel */
+.profile-panel{flex:1;display:flex;flex-direction:column;min-width:0;transition:all 0.2s}
+.profile-panel.empty{align-items:center;justify-content:center}
+.empty-state{text-align:center;color:var(--color-text-tertiary)}
+.empty-state svg{display:block;margin:0 auto 12px;opacity:0.3}
+.empty-state p{font-size:13px}
+
+/* Profile content */
+.profile-topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:0.5px solid var(--color-border-tertiary);flex-shrink:0}
+.profile-topbar-actions{display:flex;gap:8px}
+.icon-btn{width:32px;height:32px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--color-text-secondary);transition:background 0.1s}
+.icon-btn:hover{background:var(--color-background-secondary)}
+.back-btn{display:none;width:28px;height:28px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:transparent;align-items:center;justify-content:center;cursor:pointer;color:var(--color-text-secondary);margin-right:8px}
+
+.profile-body{flex:1;overflow-y:auto;padding:20px 20px 24px}
+
+.profile-hero{display:flex;gap:16px;align-items:flex-start;margin-bottom:20px}
+.profile-av{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:500;flex-shrink:0}
+.profile-name{font-size:18px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.profile-role{font-size:13px;color:var(--color-text-secondary);margin-bottom:8px}
+.profile-meta{display:flex;gap:8px;flex-wrap:wrap}
+.meta-pill{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--color-text-tertiary);background:var(--color-background-secondary);padding:3px 9px;border-radius:99px}
+
+.section{margin-bottom:18px}
+.section-title{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+.bio-text{font-size:13px;color:var(--color-text-secondary);line-height:1.6}
+.tag-cloud{display:flex;gap:6px;flex-wrap:wrap}
+.skill-tag{padding:4px 10px;border-radius:99px;font-size:12px;border:0.5px solid var(--color-border-secondary);color:var(--color-text-secondary)}
+.goal-tag{padding:4px 10px;border-radius:99px;font-size:12px;border:0.5px solid #AFA9EC;color:#534AB7;background:#EEEDFE}
+
+.match-meter{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.meter-track{flex:1;height:6px;background:var(--color-border-tertiary);border-radius:3px;overflow:hidden}
+.meter-fill{height:100%;background:#534AB7;border-radius:3px;transition:width 0.4s}
+.meter-label{font-size:13px;font-weight:500;color:#534AB7;min-width:32px;text-align:right}
+.meter-desc{font-size:11px;color:var(--color-text-tertiary);margin-top:4px}
+
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:18px}
+.stat-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;text-align:center}
+.stat-num{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.stat-lbl{font-size:10px;color:var(--color-text-tertiary);margin-top:2px}
+
+.profile-footer{display:flex;gap:8px;padding:12px 16px;border-top:0.5px solid var(--color-border-tertiary);flex-shrink:0}
+.btn-skip{flex:1;padding:9px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;font-size:13px;cursor:pointer;color:var(--color-text-secondary);font-family:var(--font-sans)}
+.btn-skip:hover{background:var(--color-background-secondary)}
+.btn-connect{flex:2;padding:9px;border-radius:var(--border-radius-md);border:none;background:#534AB7;color:#fff;font-size:13px;cursor:pointer;font-weight:500;font-family:var(--font-sans)}
+.btn-connect:hover{background:#3C3489}
+.btn-connect.sent{background:#E1F5EE;color:#085041;border:0.5px solid #5DCAA5}
+
+.search-results-drop{display:none;position:absolute;top:100%;left:0;right:0;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);z-index:20;overflow:hidden;margin-top:4px}
+.search-results-drop.show{display:block}
+.drop-item{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;font-size:13px;color:var(--color-text-primary)}
+.drop-item:hover{background:var(--color-background-secondary)}
+.drop-item:not(:last-child){border-bottom:0.5px solid var(--color-border-tertiary)}
+</style>
+
+<h2 class="sr-only">Match discovery screen with people list on the left and full profile view on the right</h2>
+
+<div class="app" id="app">
+
+  <!-- Left panel -->
+  <div class="left" id="left-panel">
+    <div class="left-header">
+      <h3>Discover</h3>
+      <div class="search-wrap">
+        <div class="search-box" style="position:relative">
+          <svg width="13" height="13" fill="none" viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.5" stroke="var(--color-text-tertiary)" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="var(--color-text-tertiary)" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input id="search-input" placeholder="Search by name or skill…" oninput="handleSearch(this.value)" onfocus="showDrop()" onblur="hideDrop()">
+          <div class="search-results-drop" id="search-drop"></div>
+        </div>
+        <button class="filter-btn" onclick="toggleFilters()">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="filter-bar" id="filter-bar">
+      <span class="chip on" onclick="toggleChip(this)">React</span>
+      <span class="chip" onclick="toggleChip(this)">Python</span>
+      <span class="chip" onclick="toggleChip(this)">Design</span>
+      <span class="chip" onclick="toggleChip(this)">ML</span>
+      <span class="chip" onclick="toggleChip(this)">Backend</span>
+      <span class="chip" onclick="toggleChip(this)">Mobile</span>
+    </div>
+
+    <div class="section-head">Suggested for you</div>
+    <div class="people-list" id="people-list"></div>
+  </div>
+
+  <!-- Right panel -->
+  <div class="profile-panel empty" id="profile-panel">
+    <div class="empty-state" id="empty-state">
+      <svg width="48" height="48" fill="none" viewBox="0 0 48 48"><circle cx="24" cy="18" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M8 42c0-8.837 7.163-16 16-16s16 7.163 16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <p>Select a person to view their profile</p>
+    </div>
+    <div id="profile-content" style="display:none;width:100%;height:100%;display:none;flex-direction:column"></div>
+  </div>
+
+</div>
+
+<script>
+const PEOPLE = [
+  {id:0,name:'Priya Sharma',initials:'PS',av:'av-p',bg:'#EEEDFE',fg:'#3C3489',role:'Frontend engineer · Mumbai',bio:'Building accessible UIs with React and TypeScript. Looking for a mentor to help me break into open-source contributions and improve my system design fundamentals.',skills:['React','TypeScript','CSS','Accessibility'],goals:['Open source','System design','Interview prep'],match:92,location:'Mumbai, IN',sessions:14,rating:'4.9',joined:'Jan 2025',tags:['tag-p','tag-p','tag-b','tag-t']},
+  {id:1,name:'Tanvir Hossain',initials:'TH',av:'av-t',bg:'#E1F5EE',fg:'#085041',role:'ML engineer · Dhaka',bio:'Working on NLP pipelines and transformer fine-tuning. Want to connect with peers exploring MLOps and production deployment strategies.',skills:['Python','PyTorch','HuggingFace','Docker'],goals:['MLOps','Research','Paper writing'],match:87,location:'Dhaka, BD',sessions:9,rating:'4.8',joined:'Mar 2025',tags:['tag-t','tag-t','tag-t','tag-p']},
+  {id:2,name:'Chloe Martin',initials:'CM',av:'av-c',bg:'#FAECE7',fg:'#712B13',role:'Product designer · Paris',bio:'5 years in B2B SaaS design. Focused on design systems and complex dashboard UX. Looking for peers to share critiques and cross-discipline collaboration.',skills:['Figma','Design systems','UX research','Prototyping'],goals:['Case studies','Storytelling','Leadership'],match:78,location:'Paris, FR',sessions:22,rating:'5.0',joined:'Oct 2024',tags:['tag-c','tag-c','tag-t','tag-a']},
+  {id:3,name:'Marcus Lee',initials:'ML',av:'av-m',bg:'#E6F1FB',fg:'#0C447C',role:'Backend engineer · Singapore',bio:'Go and Postgres at scale. Interested in distributed systems, event sourcing, and helping early-career engineers understand infrastructure fundamentals.',skills:['Go','PostgreSQL','Kafka','Kubernetes'],goals:['Distributed systems','Mentoring','Writing'],match:74,location:'Singapore, SG',sessions:31,rating:'4.7',joined:'Jul 2024',tags:['tag-b','tag-b','tag-b','tag-t']},
+  {id:4,name:'Sofia Reyes',initials:'SR',av:'av-s',bg:'#FAEEDA',fg:'#633806',role:'iOS engineer · Mexico City',bio:'Swift and SwiftUI specialist. Passionate about mobile performance and accessibility. Seeking peers building consumer-facing apps to exchange code reviews.',skills:['Swift','SwiftUI','Xcode','Core Data'],goals:['App Store launch','Performance','WWDC'],match:69,location:'Mexico City, MX',sessions:7,rating:'4.6',joined:'Feb 2025',tags:['tag-a','tag-a','tag-c','tag-t']},
+  {id:5,name:'Arjun Mehta',initials:'AM',av:'av-a',bg:'#EEEDFE',fg:'#26215C',role:'DevOps · Bangalore',bio:'Platform engineering with Terraform and AWS. Building internal developer platforms. Looking for peers interested in infrastructure as code and cloud cost optimization.',skills:['Terraform','AWS','CI/CD','Monitoring'],goals:['IDP','Cost optimization','SRE'],match:65,location:'Bangalore, IN',sessions:18,rating:'4.8',joined:'Nov 2024',tags:['tag-b','tag-a','tag-b','tag-t']},
+];
+
+let activeId = null;
+let sentIds = new Set();
+let isNarrow = false;
+
+function renderList(people){
+  const list = document.getElementById('people-list');
+  list.innerHTML = '';
+  people.forEach(p=>{
+    const el = document.createElement('div');
+    el.className = 'person-card'+(activeId===p.id?' active':'');
+    el.dataset.id = p.id;
+    el.onclick = ()=>openProfile(p.id);
+    el.innerHTML = `
+      <div class="avatar" style="background:${p.bg};color:${p.fg}">${p.initials}</div>
+      <div class="card-info">
+        <div class="card-name">${p.name}</div>
+        <div class="card-role">${p.role}</div>
+        <div class="card-tags">
+          ${p.skills.slice(0,2).map((s,i)=>`<span class="tag ${p.tags[i]||'tag-p'}">${s}</span>`).join('')}
+        </div>
+      </div>
+      <div class="match-score">
+        <span class="score-ring">${p.match}%</span>
+        <div class="score-bar-wrap"><div class="score-bar" style="width:${p.match}%"></div></div>
+      </div>`;
+    list.appendChild(el);
+  });
+}
+
+function openProfile(id){
+  const p = PEOPLE.find(x=>x.id===id);
+  activeId = id;
+  renderList(PEOPLE);
+
+  const app = document.getElementById('app');
+  const left = document.getElementById('left-panel');
+  const panel = document.getElementById('profile-panel');
+
+  isNarrow = app.offsetWidth < 560;
+  if(isNarrow){
+    left.style.display='none';
+    panel.style.display='flex';
+  }
+
+  document.getElementById('empty-state').style.display='none';
+  const pc = document.getElementById('profile-content');
+  pc.style.display='flex';
+  pc.style.flexDirection='column';
+  pc.style.width='100%';
+  pc.style.height='100%';
+  panel.classList.remove('empty');
+
+  const isSent = sentIds.has(id);
+  pc.innerHTML = `
+    <div class="profile-topbar">
+      <div style="display:flex;align-items:center">
+        <button class="back-btn" id="back-btn" onclick="goBack()" style="display:${isNarrow?'flex':'none'}">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <span style="font-size:14px;font-weight:500;color:var(--color-text-primary)">${p.name}</span>
+      </div>
+      <div class="profile-topbar-actions">
+        <button class="icon-btn" title="Share profile">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="19" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M8.7 10.7l6.6-3.4M8.7 13.3l6.6 3.4" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+        <button class="icon-btn" title="Save">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="profile-body">
+      <div class="profile-hero">
+        <div class="profile-av" style="background:${p.bg};color:${p.fg}">${p.initials}</div>
+        <div>
+          <div class="profile-name">${p.name}</div>
+          <div class="profile-role">${p.role}</div>
+          <div class="profile-meta">
+            <span class="meta-pill">
+              <svg width="11" height="11" fill="none" viewBox="0 0 16 16"><path d="M8 1.5A5.5 5.5 0 118 14a5.5 5.5 0 010-11z" stroke="currentColor" stroke-width="1.2"/><path d="M8 4v4l2.5 1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              Joined ${p.joined}
+            </span>
+            <span class="meta-pill">
+              <svg width="11" height="11" fill="none" viewBox="0 0 16 16"><path d="M8 1C5.24 1 3 3.24 3 6c0 3.75 5 9 5 9s5-5.25 5-9c0-2.76-2.24-5-5-5z" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="6" r="1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+              ${p.location}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="match-meter">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+            <span style="font-size:12px;color:var(--color-text-secondary)">Match score</span>
+            <span class="meter-label">${p.match}%</span>
+          </div>
+          <div class="meter-track"><div class="meter-fill" style="width:${p.match}%"></div></div>
+          <div class="meter-desc">Based on your skills, goals, and learning pace</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-num">${p.sessions}</div><div class="stat-lbl">Sessions</div></div>
+        <div class="stat-box"><div class="stat-num">${p.rating}</div><div class="stat-lbl">Rating</div></div>
+        <div class="stat-box"><div class="stat-num">${p.skills.length}</div><div class="stat-lbl">Skills</div></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">About</div>
+        <div class="bio-text">${p.bio}</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Skills</div>
+        <div class="tag-cloud">
+          ${p.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Learning goals</div>
+        <div class="tag-cloud">
+          ${p.goals.map(g=>`<span class="goal-tag">${g}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="profile-footer">
+      <button class="btn-skip" onclick="skipPerson(${id})">Skip</button>
+      <button class="btn-connect ${isSent?'sent':''}" id="connect-btn-${id}" onclick="connectPerson(${id})">${isSent?'Request sent':'Connect'}</button>
+    </div>`;
+}
+
+function goBack(){
+  document.getElementById('left-panel').style.display='flex';
+  document.getElementById('profile-panel').style.display='none';
+  activeId=null;
+}
+
+function connectPerson(id){
+  sentIds.add(id);
+  const btn = document.getElementById('connect-btn-'+id);
+  if(btn){btn.className='btn-connect sent';btn.textContent='Request sent';}
+}
+
+function skipPerson(id){
+  const next = PEOPLE.find(p=>p.id!==id && !sentIds.has(p.id));
+  if(next) openProfile(next.id);
+}
+
+function toggleFilters(){
+  document.getElementById('filter-bar').classList.toggle('show');
+}
+
+function toggleChip(el){
+  el.classList.toggle('on');
+}
+
+function handleSearch(q){
+  if(!q.trim()){hideDrop();return;}
+  const drop = document.getElementById('search-drop');
+  const results = PEOPLE.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())||p.skills.some(s=>s.toLowerCase().includes(q.toLowerCase()))||p.role.toLowerCase().includes(q.toLowerCase()));
+  if(!results.length){drop.innerHTML='<div class="drop-item" style="color:var(--color-text-tertiary)">No results</div>';drop.classList.add('show');return;}
+  drop.innerHTML = results.map(p=>`<div class="drop-item" onmousedown="selectDrop(${p.id})">
+    <div class="avatar" style="width:28px;height:28px;font-size:10px;background:${p.bg};color:${p.fg}">${p.initials}</div>
+    <div>
+      <div style="font-size:13px;color:var(--color-text-primary)">${p.name}</div>
+      <div style="font-size:11px;color:var(--color-text-tertiary)">${p.role}</div>
+    </div>
+    <span style="margin-left:auto;font-size:11px;color:#534AB7;font-weight:500">${p.match}%</span>
+  </div>`).join('');
+  drop.classList.add('show');
+}
+
+function selectDrop(id){
+  document.getElementById('search-input').value='';
+  hideDrop();
+  openProfile(id);
+}
+
+function showDrop(){
+  const q = document.getElementById('search-input').value;
+  if(q.trim()) handleSearch(q);
+}
+
+function hideDrop(){
+  setTimeout(()=>document.getElementById('search-drop').classList.remove('show'),150);
+}
+
+renderList(PEOPLE);
+</script>
